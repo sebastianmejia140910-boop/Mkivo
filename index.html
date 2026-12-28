@@ -1,276 +1,20 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MKIVO — Inicia sesión</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg: #000000;
-    --border: #262626;
-    --border-focus: #4f7cff;
-    --text: #fafafa;
-    --text-dim: #8e8e8e;
-    --text-faint: #525252;
-    --link: #4f9dff;
-    --link-hover: #7cb6ff;
-    --btn-bg: #fafafa;
-    --btn-bg-hover: #e4e4e4;
-  }
+  .toast.show{ transform: translateX(0); opacity: 1; }
+  .toast.error{ border-left-color: var(--warn); }
 
-  *{ box-sizing: border-box; }
-
-  html, body{
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    height: 100%;
-  }
-
-  body{
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    overflow-x: hidden;
-  }
-
-  /* Textura sutil tipo "red de nodos" — evoca el nexo sin distraer */
-  body::before{
-    content: "";
-    position: fixed;
-    inset: 0;
-    background-image:
-      radial-gradient(circle at 15% 20%, rgba(79,124,255,0.05), transparent 35%),
-      radial-gradient(circle at 85% 75%, rgba(79,124,255,0.04), transparent 35%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  main{
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 48px 24px;
-    width: 100%;
-    animation: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  @keyframes rise{
-    from{ opacity: 0; transform: translateY(14px); }
-    to{ opacity: 1; transform: translateY(0); }
-  }
-
-  .auth-card{
-    width: 100%;
-    max-width: 350px;
-    border: 1px solid var(--border);
-    border-radius: 2px;
-    padding: 40px 40px 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .logo{
-    width: 160px;
-    height: auto;
-    max-width: 100%;
-    object-fit: contain;
-    margin-bottom: 16px;
-    display: block;
-  }
-
-  /* Respaldo textual si logos.png no carga */
-  .logo-fallback{
-    display: none;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 600;
-    font-size: 32px;
-    letter-spacing: -0.02em;
-    margin-bottom: 16px;
-  }
-
-  .logo.broken{
-    display: none;
-  }
-  .logo.broken + .logo-fallback{
-    display: block;
-  }
-
-  .tagline{
-    color: var(--text-dim);
-    font-size: 14px;
-    font-weight: 500;
-    text-align: center;
-    line-height: 1.5;
-    margin: 0 0 24px;
-    max-width: 260px;
-  }
-
-  form{
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .field{
-    position: relative;
-    width: 100%;
-  }
-
-  .field input{
-    width: 100%;
-    background: #000;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--text);
-    font-size: 13px;
-    padding: 13px 12px;
-    outline: none;
-    transition: border-color 0.15s ease;
-    font-family: inherit;
-  }
-
-  .field input::placeholder{
-    color: var(--text-faint);
-  }
-
-  .field input:focus{
-    border-color: var(--border-focus);
-    box-shadow: 0 0 0 1px var(--border-focus);
-  }
-
-  .field input:-webkit-autofill{
-    -webkit-box-shadow: 0 0 0 1000px #000 inset;
-    -webkit-text-fill-color: var(--text);
-  }
-
-  .submit-btn{
-    margin-top: 14px;
-    width: 100%;
-    background: var(--btn-bg);
-    color: #000;
-    border: none;
-    border-radius: 8px;
-    padding: 12px;
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    transition: background 0.15s ease, transform 0.1s ease;
-    font-family: inherit;
-  }
-
-  .submit-btn:hover{
-    background: var(--btn-bg-hover);
-  }
-
-  .submit-btn:active{
-    transform: scale(0.98);
-  }
-
-  .signup-box{
-    width: 100%;
-    max-width: 350px;
-    border: 1px solid var(--border);
-    border-radius: 2px;
-    padding: 20px;
-    margin-top: 12px;
-    text-align: center;
-    font-size: 14px;
-  }
-
-  .signup-box a{
-    color: var(--link);
-    text-decoration: none;
-    font-weight: 600;
-    transition: color 0.15s ease;
-  }
-
-  .signup-box a:hover{
-    color: var(--link-hover);
-    text-decoration: underline;
-  }
-
-  a:focus-visible,
-  .submit-btn:focus-visible,
-  .field input:focus-visible{
-    outline: 2px solid var(--border-focus);
-    outline-offset: 2px;
-  }
+  .toast-icon{ flex-shrink: 0; width: 18px; height: 18px; color: var(--ok); }
+  .toast.error .toast-icon{ color: var(--warn); }
 
   /* ===== Responsive ===== */
   @media (max-width: 480px){
-    .auth-card, .signup-box{
-      max-width: 100%;
-    }
-    .auth-card{
-      padding: 32px 24px 20px;
-    }
-    .logo{
-      width: 130px;
-    }
+    .auth-card, .signup-box{ max-width: 100%; }
+    .auth-card{ padding: 32px 24px 20px; }
+    .logo{ width: 130px; }
+    .toast{ top: 12px; right: 12px; left: 12px; max-width: none; }
   }
 
   @media (prefers-reduced-motion: reduce){
     main{ animation: none; }
-    .submit-btn{ transition: none; }
-  }
-
-  /* ===== Toast de notificación ===== */
-  .toast{
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    z-index: 100;
-    background: #0d0d0d;
-    border: 1px solid var(--border);
-    border-left: 3px solid #34d399;
-    border-radius: 6px;
-    padding: 14px 18px;
-    color: var(--text);
-    font-size: 13px;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-    max-width: calc(100% - 40px);
-    transform: translateX(120%);
-    opacity: 0;
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
-  }
-
-  .toast.show{
-    transform: translateX(0);
-    opacity: 1;
-  }
-
-  .toast-icon{
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    color: #34d399;
-  }
-
-  @media (max-width: 480px){
-    .toast{
-      top: 12px;
-      right: 12px;
-      left: 12px;
-      max-width: none;
-    }
+    .submit-btn, .toast{ transition: none; }
   }
 </style>
 </head>
@@ -283,14 +27,18 @@
 
       <p class="tagline">El nexo entre tus ideas y el mundo</p>
 
-      <form id="login-form" autocomplete="on">
+      <form id="register-form" autocomplete="on" novalidate>
         <div class="field">
-          <label for="email" style="position:absolute;left:-9999px;">Correo electrónico</label>
-          <input type="email" id="email" name="email" placeholder="Correo electrónico" required>
+          <label for="name" class="sr-only">Nombre</label>
+          <input type="text" id="name" name="name" placeholder="Nombre" autocomplete="given-name" maxlength="40">
         </div>
         <div class="field">
-          <label for="password" style="position:absolute;left:-9999px;">Contraseña</label>
-          <input type="password" id="password" name="password" placeholder="Contraseña" required>
+          <label for="email" class="sr-only">Correo electrónico</label>
+          <input type="email" id="email" name="email" placeholder="Correo electrónico" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="password" class="sr-only">Contraseña</label>
+          <input type="password" id="password" name="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="new-password">
         </div>
 
         <button type="submit" class="submit-btn" id="submit-btn">CREAR CUENTA</button>
@@ -307,18 +55,32 @@
     <svg class="toast-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <span id="toast-message">Registro exitoso. Bienvenido a MKIVO</span>
+    <span id="toast-message"></span>
   </div>
 
   <script>
-    // Simulación de registro — todavía no conectado a un backend real (FASE 1).
-    const form = document.getElementById('login-form');
+    // FASE 1: todo vive en el navegador (localStorage). Sin backend.
+    const KEY_USUARIO = 'mkivo_usuario';
+    const KEY_SESION  = 'mkivo_sesion';
+    const KEY_BIENVENIDA = 'mkivo_bienvenida';
+
+    // Si ya hay una sesión abierta, directo al dashboard.
+    try {
+      if (localStorage.getItem(KEY_SESION) === '1' && localStorage.getItem(KEY_USUARIO)) {
+        window.location.replace('dashboard.html');
+      }
+    } catch (err) { /* localStorage no disponible */ }
+
+    const form = document.getElementById('register-form');
+    const nameInput = document.getElementById('name');
     const emailInput = document.getElementById('email');
     const passwordInput = document.getElementById('password');
+    const submitBtn = document.getElementById('submit-btn');
     const toast = document.getElementById('toast');
 
-    function showToast(message) {
+    function showToast(message, isError) {
       document.getElementById('toast-message').textContent = message;
+      toast.classList.toggle('error', !!isError);
       toast.classList.add('show');
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(function () {
@@ -326,26 +88,55 @@
       }, 3000);
     }
 
-    form.addEventListener('submit', function (e) {
+    // La contraseña se guarda como hash SHA-256, nunca en texto plano.
+    async function hashPassword(text) {
+      const data = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf))
+        .map(function (b) { return b.toString(16).padStart(2, '0'); })
+        .join('');
+    }
+
+    form.addEventListener('submit', async function (e) {
       e.preventDefault();
 
-      const email = emailInput.value.trim();
-      const password = passwordInput.value.trim();
+      const nombre = nameInput.value.trim();
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
 
-      if (!email || !password) {
-        showToast('Completa tu correo y contraseña para continuar.');
+      if (!nombre || !email || !password) {
+        showToast('Completa tu nombre, correo y contraseña.', true);
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast('Escribe un correo válido.', true);
+        return;
+      }
+      if (password.length < 6) {
+        showToast('La contraseña debe tener al menos 6 caracteres.', true);
         return;
       }
 
-      // Guardamos al usuario en localStorage (simulación mientras no hay backend real).
-      const usuario = {
-        email: email,
-        creadoEn: new Date().toISOString()
-      };
-      localStorage.setItem('mkivo_usuario', JSON.stringify(usuario));
+      submitBtn.disabled = true;
 
-      showToast('Registro exitoso. Bienvenido a MKIVO');
-      form.reset();
+      try {
+        const usuario = {
+          nombre: nombre,
+          email: email,
+          passwordHash: await hashPassword(password),
+          creadoEn: new Date().toISOString()
+        };
+
+        localStorage.setItem(KEY_USUARIO, JSON.stringify(usuario));
+        localStorage.setItem(KEY_SESION, '1');
+        // Bandera para que el dashboard muestre el toast de bienvenida.
+        localStorage.setItem(KEY_BIENVENIDA, '1');
+
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        submitBtn.disabled = false;
+        showToast('No se pudo guardar tu cuenta en este navegador.', true);
+      }
     });
   </script>
 
